@@ -1,135 +1,91 @@
-Api documentation: https://wabzafakhouya-4069806.postman.co/workspace/6ecbe70f-7cfa-494b-8067-d3698e981547/documentation/53176850-cae50c81-daee-46e8-832f-a8ec933cb719
+# EVolt API
 
-⚡ EV Charging Station Reservation System
+EVolt API is a RESTful Laravel backend for discovering EV charging stations and managing reservations, with full unit tests for all features.
 
-A RESTful backend system that manages electric vehicle charging station reservations.
-The platform allows users to search for charging stations, book time slots, modify or cancel reservations, while administrators manage infrastructure and monitor system statistics.
+![EVolt API architecture](evolt-api-diagram.png)
 
-The project is built using Laravel and implements modern backend practices such as token authentication, background jobs, and automated reservation lifecycle management.
+## Features
 
-📌 Project Purpose
+- Register, log in, and authenticate with Laravel Sanctum
+- Search stations by city and location
+- Create, update, cancel, and view reservation history
+- Prevent overlapping reservations
+- Manage stations and connector types as an administrator
+- View administrative statistics
+- Update reservation and station states through Laravel queued jobs
 
-The objective of this project is to simulate a smart EV charging infrastructure backend capable of:
+## Tech Stack
 
-Managing charging stations
+- Laravel 12
+- PHP 8.2+
+- Laravel Sanctum
+- PostgreSQL
+- Laravel Queue
+- Pest PHP
 
-Handling reservations
+## Getting Started
 
-Preventing reservation conflicts
+Requirements: PHP 8.2+, Composer, Node.js, and PostgreSQL.
 
-Automatically updating station availability
+```bash
+cd laravel
 
-Providing operational statistics for administrators
+composer install
+```
 
-The system is designed to support real-time reservation workflows while maintaining data integrity and automation through background processing.
+Create `laravel/.env` from a Laravel environment template, configure your PostgreSQL connection, and generate an application key:
 
-🏗️ System Architecture
+```bash
+php artisan key:generate
+```
 
-The application follows a typical RESTful backend architecture based on the MVC pattern provided by Laravel.
+Configure the database and queue settings in `laravel/.env`, then run:
 
-Main components:
+```bash
+php artisan migrate
+php artisan db:seed
+php artisan serve
+```
 
-Controllers
-│
-├── Authentication Controller
-├── Station Controller
-├── Reservation Controller
-└── Statistics Controller
+Start the queue worker in a separate terminal:
 
-Models
-│
-├── User
-├── Station
-├── ConnectorType
-└── Reservation
+```bash
+php artisan queue:work
+```
 
-Background Processing
-│
-├── StartChargingJob
-└── CompleteReservationJob
+The API is available at `http://127.0.0.1:8000/api`.
 
-The architecture ensures clear separation of responsibilities between:
+## API
 
-Controllers → request handling
+Public endpoints:
 
-Models → database interaction
+- `POST /api/register`
+- `POST /api/login`
 
-Jobs → asynchronous operations
+Authenticated endpoints:
 
-Middleware → access control
+- `POST /api/logout`
+- `GET /api/stations`
+- `POST /api/book`
+- `PUT /api/reservations/{id}`
+- `PATCH /api/reservations/{id}/cancel`
+- `GET /api/history`
 
-🧰 Tech Stack
+Administrator endpoints:
 
-Backend framework:
+- `POST /api/station`
+- `PATCH /api/station/{id}`
+- `DELETE /api/station/{id}`
+- `GET /api/admin/statistics`
 
-Laravel
+Full Postman documentation:
+https://wabzafakhouya-4069806.postman.co/workspace/6ecbe70f-7cfa-494b-8067-d3698e981547/documentation/53176850-cae50c81-daee-46e8-832f-a8ec933cb719
 
-Authentication:
+## Testing
 
-Laravel Sanctum
+The project includes automated unit and feature tests written with Pest PHP.
 
-Testing:
-
-Pest PHP
-
-Database:
-
-Postgres
-
-Background Processing:
-
-Laravel Queue System
-
-🔐 Authentication System
-
-The API uses token-based authentication implemented with Laravel Sanctum.
-
-This approach allows:
-
-secure API access
-
-token-based session management
-
-scalable client integration (mobile apps, web apps, etc.)
-
-⚙️ Core Features
-🔎 Charging Station Search
-
-Users can search for charging stations using geographic filters such as:
-
-city
-
-specific location within the city
-
-Each station contains metadata including:
-
-connector type
-
-power capacity (kW)
-
-availability status
-
-⚡ Reservation Management
-
-Users can manage reservations for charging stations.
-
-Supported actions include:
-
-creating reservations
-
-modifying reservation time slots
-
-cancelling reservations
-
-The system prevents overlapping reservations to ensure station availability integrity.
-
-🤖 Automated Reservation Lifecycle
-
-The platform automates reservation state transitions using Laravel queues and jobs.
-
-Reservation lifecycle:
-
-| Job                    | Responsibility                                           |
-| ---------------------- | -------------------------------------------------------- |
-| StartChargingJob       | Marks reservation as charging when start time is reached |
-| CompleteReservationJob | Marks reservation as completed when end time is reached  |
+```bash
+cd laravel
+php artisan test
+```
